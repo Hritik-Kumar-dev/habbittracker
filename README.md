@@ -1,16 +1,91 @@
-# React + Vite
+# 🚀 Habit Tracker 2026  
+*A modern SaaS-style habit tracking web application*
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Habit Tracker 2026 is a **production-level React-based web application** designed to help users build consistency, track daily habits, and achieve long-term goals — **one day at a time**.
 
-Currently, two official plugins are available:
+Inspired by GitHub-style contribution graphs and modern SaaS dashboards, this app focuses on **clarity, motivation, and progress visualization**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 📅 Monthly Habit Tracking
+- Track habits day-by-day for every month
+- Interactive checkbox grid for daily completion
+- Monthly goal-based progress calculation
 
-## Expanding the ESLint configuration
+### 📊 Progress Analytics
+- **Total progress percentage**
+- **Completed habits count**
+- Individual habit progress bars
+- Visual motivation through stats
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 🟩 Contribution Heatmap
+- GitHub-style yearly contribution graph
+- Shows habit consistency across the entire year
+- Visual feedback for long-term discipline
+
+### 🧠 Smart UX
+- Clean, distraction-free dark UI
+- Month-wise navigation (January → December)
+- Instant visual updates on interaction
+
+### 🛠 Habit Management
+- Add new habits dynamically
+- Track multiple habits simultaneously
+- Delete habits when no longer needed
+
+---
+
+## 🖼️ UI Preview
+
+> Modern dark SaaS dashboard with:
+- Monthly habit grids
+- Progress cards
+- Contribution heatmap
+- Minimal yet motivating design
+
+*(Screenshots can be added here)*
+
+---
+
+## 🧩 Tech Stack
+
+### Frontend
+- **React.js**
+- **JavaScript (ES6+)**
+- **Tailwind CSS**
+
+### State & Logic
+- React Hooks (`useState`, `useEffect`)
+- Derived state for progress calculations
+
+### Tooling
+- Vite
+- ESLint
+- Modern folder architecture
+
+---
+
+## 📂 Project Structure
+
+```bash
+src/
+├── components/
+│   ├── HabitRow.jsx
+│   ├── MonthTabs.jsx
+│   ├── ProgressCards.jsx
+│   ├── ContributionGraph.jsx
+│   └── Navbar.jsx
+│
+├── data/
+│   └── months.js
+│
+├── pages/
+│   └── Dashboard.jsx
+│
+├── utils/
+│   └── progressCalculator.js
+│
+├── App.jsx
+└── main.jsx
