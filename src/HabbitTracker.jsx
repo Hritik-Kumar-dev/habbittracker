@@ -1,22 +1,60 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, Calendar, TrendingUp, Award, Moon, Sun } from 'lucide-react';
 
 const HabitTracker = () => {
-  const [habits, setHabits] = useState([
-    { id: 1, name: 'Morning Workout', category: 'January', color: 'teal' },
-    { id: 2, name: 'Protein Shake', category: 'January', color: 'teal' },
-    { id: 3, name: 'Drink 8 glasses water', category: 'January', color: 'teal' },
-    { id: 4, name: 'Skincare', category: 'January', color: 'teal' },
-    { id: 5, name: 'Audio Book 30mins', category: 'February', color: 'orange' },
-    { id: 6, name: 'Take Vitamins', category: 'February', color: 'orange' },
-    { id: 7, name: 'Meditate', category: 'March', color: 'purple' },
-  ]);
+  // Load initial state from localStorage or use defaults
+  const [habits, setHabits] = useState(() => {
+    const saved = localStorage.getItem('habitTracker_habits');
+    return saved ? JSON.parse(saved) : [
+      { id: 1, name: 'Morning Workout', category: 'January', color: 'teal' },
+      { id: 2, name: 'Protein Shake', category: 'January', color: 'teal' },
+      { id: 3, name: 'Drink 8 glasses water', category: 'January', color: 'teal' },
+      { id: 4, name: 'Skincare', category: 'January', color: 'teal' },
+      { id: 5, name: 'Audio Book 30mins', category: 'February', color: 'orange' },
+      { id: 6, name: 'Take Vitamins', category: 'February', color: 'orange' },
+      { id: 7, name: 'Meditate', category: 'March', color: 'purple' },
+    ];
+  });
   
   const [newHabitName, setNewHabitName] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('January');
-  const [trackedDays, setTrackedDays] = useState({});
-  const [activeMonth, setActiveMonth] = useState('January');
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState(() => {
+    return localStorage.getItem('habitTracker_selectedCategory') || 'January';
+  });
+  
+  const [trackedDays, setTrackedDays] = useState(() => {
+    const saved = localStorage.getItem('habitTracker_trackedDays');
+    return saved ? JSON.parse(saved) : {};
+  });
+  
+  const [activeMonth, setActiveMonth] = useState(() => {
+    return localStorage.getItem('habitTracker_activeMonth') || 'January';
+  });
+  
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    const saved = localStorage.getItem('habitTracker_isDarkMode');
+    return saved ? JSON.parse(saved) : false;
+  });
+
+  // Save to localStorage whenever state changes
+  useEffect(() => {
+    localStorage.setItem('habitTracker_habits', JSON.stringify(habits));
+  }, [habits]);
+
+  useEffect(() => {
+    localStorage.setItem('habitTracker_trackedDays', JSON.stringify(trackedDays));
+  }, [trackedDays]);
+
+  useEffect(() => {
+    localStorage.setItem('habitTracker_activeMonth', activeMonth);
+  }, [activeMonth]);
+
+  useEffect(() => {
+    localStorage.setItem('habitTracker_selectedCategory', selectedCategory);
+  }, [selectedCategory]);
+
+  useEffect(() => {
+    localStorage.setItem('habitTracker_isDarkMode', JSON.stringify(isDarkMode));
+  }, [isDarkMode]);
   
   const months = [
     { name: 'January', days: 31, color: 'teal' },
@@ -239,67 +277,68 @@ const HabitTracker = () => {
   const checkboxEmptyHover = isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-200';
 
   return (
-    <div className={`min-h-screen ${bgClass} p-6`}>
+    <div className={`min-h-screen ${bgClass} p-3 sm:p-6`}>
       <div className="max-w-[1800px] mx-auto">
         {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="mb-4 sm:mb-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-4">
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-teal-600 to-orange-500 bg-clip-text text-transparent mb-2">
+              <h1 className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-teal-600 to-orange-500 bg-clip-text text-transparent mb-2">
                 Habit Tracker 2026
               </h1>
-              <p className={textSecondary}>Build better habits, one day at a time</p>
+              <p className={`text-sm sm:text-base ${textSecondary}`}>Build better habits, one day at a time</p>
             </div>
             
             {/* Stats Cards and Theme Toggle */}
-            <div className="flex gap-4 items-center">
+            <div className="flex gap-2 sm:gap-4 items-center w-full sm:w-auto">
               <button
                 onClick={() => setIsDarkMode(!isDarkMode)}
-                className={`${cardBg} rounded-xl shadow-md p-3 ${textPrimary} hover:scale-105 transition`}
+                className={`${cardBg} rounded-xl shadow-md p-2 sm:p-3 ${textPrimary} hover:scale-105 transition`}
                 title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               >
-                {isDarkMode ? <Sun size={24} /> : <Moon size={24} />}
+                {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
               </button>
               
-              <div className={`${cardBg} rounded-xl shadow-md p-4 min-w-[140px]`}>
+              <div className={`${cardBg} rounded-xl shadow-md p-3 sm:p-4 flex-1 sm:min-w-[140px]`}>
                 <div className="flex items-center gap-2 mb-1">
-                  <TrendingUp className="text-teal-600" size={20} />
-                  <span className={`text-xs ${textSecondary} font-medium`}>Total Progress</span>
+                  <TrendingUp className="text-teal-600" size={16} />
+                  <span className={`text-[10px] sm:text-xs ${textSecondary} font-medium`}>Progress</span>
                 </div>
-                <div className={`text-2xl font-bold ${textPrimary}`}>{stats.percentage}%</div>
+                <div className={`text-xl sm:text-2xl font-bold ${textPrimary}`}>{stats.percentage}%</div>
               </div>
               
-              <div className={`${cardBg} rounded-xl shadow-md p-4 min-w-[140px]`}>
+              <div className={`${cardBg} rounded-xl shadow-md p-3 sm:p-4 flex-1 sm:min-w-[140px]`}>
                 <div className="flex items-center gap-2 mb-1">
-                  <Award className="text-orange-500" size={20} />
-                  <span className={`text-xs ${textSecondary} font-medium`}>Completed</span>
+                  <Award className="text-orange-500" size={16} />
+                  <span className={`text-[10px] sm:text-xs ${textSecondary} font-medium`}>Done</span>
                 </div>
-                <div className={`text-2xl font-bold ${textPrimary}`}>{stats.completed}/{stats.total}</div>
+                <div className={`text-xl sm:text-2xl font-bold ${textPrimary}`}>{stats.completed}/{stats.total}</div>
               </div>
             </div>
           </div>
 
           {/* Month Tabs */}
-          <div className="flex gap-2 mb-4 flex-wrap">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-12 gap-2 mb-4">
             {months.map((month) => (
               <button
                 key={month.name}
                 onClick={() => setActiveMonth(month.name)}
-                className={`px-4 py-2 rounded-lg font-medium transition ${
+                className={`px-3 py-2 rounded-lg font-medium transition text-sm ${
                   activeMonth === month.name
                     ? `${monthBgMap[month.color]} text-white shadow-lg`
                     : `${cardBg} ${textSecondary} hover:bg-opacity-80`
                 }`}
               >
-                <Calendar size={14} className="inline mr-2" />
-                {month.name}
+                <Calendar size={14} className="inline mr-1" />
+                <span className="hidden sm:inline">{month.name}</span>
+                <span className="sm:hidden">{month.name.slice(0, 3)}</span>
               </button>
             ))}
           </div>
 
           {/* Add Habit Bar */}
           <div className={`${cardBg} rounded-xl shadow-md p-4`}>
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <input
                 type="text"
                 value={newHabitName}
@@ -311,7 +350,7 @@ const HabitTracker = () => {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className={`px-4 py-3 border-2 ${inputBg} rounded-lg focus:outline-none focus:border-teal-500 transition`}
+                className={`px-4 py-3 border-2 ${inputBg} rounded-lg focus:outline-none focus:border-teal-500 transition w-full sm:w-auto`}
               >
                 {months.map(month => (
                   <option key={month.name} value={month.name}>{month.name}</option>
@@ -319,10 +358,10 @@ const HabitTracker = () => {
               </select>
               <button
                 onClick={addHabit}
-                className="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 text-white rounded-lg hover:from-teal-700 hover:to-teal-800 transition shadow-md flex items-center gap-2 font-medium"
+                className="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 text-white rounded-lg hover:from-teal-700 hover:to-teal-800 transition shadow-md flex items-center justify-center gap-2 font-medium w-full sm:w-auto"
               >
                 <Plus size={20} />
-                Add Habit
+                <span>Add Habit</span>
               </button>
             </div>
           </div>
@@ -338,13 +377,13 @@ const HabitTracker = () => {
               return (
                 <div key={category}>
                   {/* Category Header */}
-                  <div className={`bg-gradient-to-r ${monthColorMap[monthData.color]} px-6 py-4`}>
-                    <div className="flex items-center justify-between">
+                  <div className={`bg-gradient-to-r ${monthColorMap[monthData.color]} px-4 sm:px-6 py-4`}>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                       <h2 className="text-xl font-bold text-white">{category} 2026</h2>
-                      <div className="flex gap-4 text-white text-sm font-medium">
-                        <span className="w-16 text-center">Done</span>
-                        <span className="w-16 text-center">Goal</span>
-                        <span className="w-32 text-center">Progress</span>
+                      <div className="flex gap-2 sm:gap-4 text-white text-xs sm:text-sm font-medium">
+                        <span className="w-12 sm:w-16 text-center">Done</span>
+                        <span className="w-12 sm:w-16 text-center">Goal</span>
+                        <span className="w-20 sm:w-32 text-center">Progress</span>
                       </div>
                     </div>
                   </div>
@@ -352,90 +391,103 @@ const HabitTracker = () => {
                   {/* Habits */}
                   <div className={`divide-y ${divider}`}>
                     {categoryHabits.map((habit) => (
-                      <div key={habit.id} className={`px-6 py-4 ${hoverBg} transition group`}>
-                        <div className="flex items-center gap-6">
-                          {/* Habit Name */}
-                          <div className="w-48 flex-shrink-0 flex items-center gap-3">
-                            <span className={`font-medium ${textPrimary}`}>{habit.name}</span>
-                            <button
-                              onClick={() => deleteHabit(habit.id)}
-                              className={`opacity-0 group-hover:opacity-100 transition ${isDarkMode ? 'text-red-400 hover:text-red-300' : 'text-red-500 hover:text-red-700'}`}
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-
-                          {/* Scrollable Day Checkboxes */}
-                          <div className="flex-1 overflow-x-auto">
-                            <div className="inline-block min-w-full">
-                              {/* Week Labels */}
-                              <div className="flex gap-1 mb-1">
-                                {weekLabels.map((weekDay, idx) => (
-                                  <div key={idx} className={`w-7 text-center text-[10px] ${textTertiary} font-medium`}>
-                                    {weekDay}
-                                  </div>
-                                ))}
-                              </div>
-                              
-                              {/* Day Numbers */}
-                              <div className="flex gap-1 mb-1">
-                                {days.map(day => (
-                                  <div key={day} className={`w-7 text-center text-[15px] ${textSecondary}`}>
-                                    {day}
-                                  </div>
-                                ))}
-                              </div>
-                              
-                              <div className="flex gap-1">
-                                {days.map(day => {
-                                  const isChecked = trackedDays[`${habit.id}-${category}-${day}`];
-                                  
-                                  const today = new Date();
-                                  const currentYear = today.getFullYear();
-                                  const currentDay = today.getDate();
-                                  const currentMonth = today.toLocaleString('default', { month: 'long' });
-                                  const isToday = currentMonth === category && currentDay === day;
-                                  const isPast = new Date(2026, months.findIndex(m => m.name === category), day) < new Date(currentYear, today.getMonth(), currentDay);
-                                  const isFuture = new Date(2026, months.findIndex(m => m.name === category), day) > new Date(currentYear, today.getMonth(), currentDay);
-                                  
-                                  return (
-                                    <button
-                                      key={day}
-                                      onClick={() => toggleDay(habit.id, day)}
-                                      disabled={!isToday}
-                                      className={`w-7 h-7 rounded-sm transition-all duration-200 ${
-                                        isToday 
-                                          ? 'hover:ring-1 hover:ring-offset-1 cursor-pointer' 
-                                          : 'cursor-not-allowed opacity-50'
-                                      } ${
-                                        isChecked
-                                          ? `${monthBgMap[habit.color]} ${isToday ? `hover:ring-${habit.color}-400` : ''}`
-                                          : `${checkboxEmpty} ${isToday ? `${checkboxEmptyHover} hover:ring-gray-300` : ''}`
-                                      } ${isToday ? `ring-1 ring-yellow-200 ${isDarkMode ? 'ring-offset-gray-900' : 'ring-offset-white'} ring-offset-1` : ''}`}
-                                      title={
-                                        isToday 
-                                          ? `Today: ${category} ${day} - Click to toggle` 
-                                          : isFuture 
-                                            ? `Future date: ${category} ${day} - Cannot mark`
-                                            : `Past date: ${category} ${day} - Cannot change`
-                                      }
-                                    >
-                                    </button>
-                                  );
-                                })}
+                      <div key={habit.id} className={`px-4 sm:px-6 py-4 ${hoverBg} transition group`}>
+                        <div className="flex flex-col gap-4">
+                          {/* Habit Name and Stats Row for Mobile */}
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3 flex-1">
+                              <span className={`font-medium ${textPrimary} text-sm sm:text-base`}>{habit.name}</span>
+                              <button
+                                onClick={() => deleteHabit(habit.id)}
+                                className={`opacity-0 group-hover:opacity-100 transition ${isDarkMode ? 'text-red-400 hover:text-red-300' : 'text-red-500 hover:text-red-700'}`}
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                            
+                            {/* Stats - Mobile version */}
+                            <div className="flex sm:hidden gap-2 items-center">
+                              <span className={`text-sm font-bold ${textPrimary}`}>{getCompletedCount(habit.id, category)}/{monthData.days}</span>
+                              <div className={`px-2 py-1 rounded text-xs font-bold ${monthBgMap[habit.color]} text-white`}>
+                                {getCompletionRate(habit.id, category)}%
                               </div>
                             </div>
                           </div>
 
-                          {/* Stats */}
-                          <div className="flex gap-4 items-center flex-shrink-0">
+                          {/* Checkboxes Section - Full Width */}
+                          <div className="w-full">
+                            <div className="overflow-x-auto">
+                              <div className="min-w-full">
+                                {/* Week Labels */}
+                                <div className="grid gap-1 mb-1" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
+                                  {weekLabels.map((weekDay, idx) => (
+                                    <div key={idx} className={`text-center text-[10px] ${textTertiary} font-medium`}>
+                                      {weekDay.slice(0, 1)}
+                                    </div>
+                                  ))}
+                                </div>
+                                
+                                {/* Day Numbers */}
+                                <div className="grid gap-1 mb-1" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
+                                  {days.map(day => (
+                                    <div key={day} className={`text-center text-[10px] ${textSecondary}`}>
+                                      {day}
+                                    </div>
+                                  ))}
+                                </div>
+                                
+                                {/* Checkboxes */}
+                                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
+                                  {days.map(day => {
+                                    const isChecked = trackedDays[`${habit.id}-${category}-${day}`];
+                                    
+                                    const today = new Date();
+                                    const currentYear = today.getFullYear();
+                                    const currentDay = today.getDate();
+                                    const currentMonth = today.toLocaleString('default', { month: 'long' });
+                                    const isToday = currentMonth === category && currentDay === day;
+                                    const isPast = new Date(2026, months.findIndex(m => m.name === category), day) < new Date(currentYear, today.getMonth(), currentDay);
+                                    const isFuture = new Date(2026, months.findIndex(m => m.name === category), day) > new Date(currentYear, today.getMonth(), currentDay);
+                                    
+                                    return (
+                                      <button
+                                        key={day}
+                                        onClick={() => toggleDay(habit.id, day)}
+                                        disabled={!isToday}
+                                        className={`w-full aspect-square rounded-sm transition-all duration-200 ${
+                                          isToday 
+                                            ? 'hover:ring-2 hover:ring-offset-1 cursor-pointer' 
+                                            : 'cursor-not-allowed opacity-50'
+                                        } ${
+                                          isChecked
+                                            ? `${monthBgMap[habit.color]} ${isToday ? `hover:ring-${habit.color}-400` : ''}`
+                                            : `${checkboxEmpty} ${isToday ? `${checkboxEmptyHover} hover:ring-gray-300` : ''}`
+                                        } ${isToday ? `ring-2 ring-yellow-400 ${isDarkMode ? 'ring-offset-gray-900' : 'ring-offset-white'} ring-offset-1` : ''}`}
+                                        title={
+                                          isToday 
+                                            ? `Today: ${category} ${day} - Click to toggle` 
+                                            : isFuture 
+                                              ? `Future date: ${category} ${day} - Cannot mark`
+                                              : `Past date: ${category} ${day} - Cannot change`
+                                        }
+                                      >
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Stats - Desktop version */}
+                          <div className="hidden sm:flex gap-4 items-center">
                             <div className="w-16 text-center">
                               <span className={`text-lg font-bold ${textPrimary}`}>{getCompletedCount(habit.id, category)}</span>
                             </div>
                             <div className="w-16 text-center">
                               <span className={textSecondary}>{monthData.days}</span>
                             </div>
-                            <div className="w-32">
+                            <div className="flex-1 max-w-xs">
                               <div className="flex items-center gap-2">
                                 <div className={`flex-1 h-3 ${isDarkMode ? 'bg-gray-800' : 'bg-gray-200'} rounded-full overflow-hidden`}>
                                   <div 
@@ -459,27 +511,27 @@ const HabitTracker = () => {
         </div>
 
         {/* GitHub-Style Contribution Grid */}
-        <div className={`${cardBg} rounded-xl shadow-2xl p-6 w-full`}>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className={`text-xl font-bold ${textPrimary}`}>2026 Habit Contributions</h2>
-            <div className={`flex items-center gap-2 text-sm ${textSecondary}`}>
+        <div className={`${cardBg} rounded-xl shadow-2xl p-4 sm:p-6 w-full`}>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
+            <h2 className={`text-lg sm:text-xl font-bold ${textPrimary}`}>2026 Habit Contributions</h2>
+            <div className={`flex items-center gap-2 text-xs sm:text-sm ${textSecondary}`}>
               <span>Less</span>
               <div className="flex gap-1">
                 {isDarkMode ? (
                   <>
-                    <div className="w-3 h-3 rounded-sm bg-gray-800"></div>
-                    <div className="w-3 h-3 rounded-sm bg-emerald-900/50"></div>
-                    <div className="w-3 h-3 rounded-sm bg-emerald-700/70"></div>
-                    <div className="w-3 h-3 rounded-sm bg-emerald-500"></div>
-                    <div className="w-3 h-3 rounded-sm bg-emerald-400"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-gray-800"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-emerald-900/50"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-emerald-700/70"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-emerald-500"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-emerald-400"></div>
                   </>
                 ) : (
                   <>
-                    <div className="w-3 h-3 rounded-sm bg-gray-200"></div>
-                    <div className="w-3 h-3 rounded-sm bg-emerald-200"></div>
-                    <div className="w-3 h-3 rounded-sm bg-emerald-400"></div>
-                    <div className="w-3 h-3 rounded-sm bg-emerald-600"></div>
-                    <div className="w-3 h-3 rounded-sm bg-emerald-700"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-gray-200"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-emerald-200"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-emerald-400"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-emerald-600"></div>
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-emerald-700"></div>
                   </>
                 )}
               </div>
@@ -488,9 +540,9 @@ const HabitTracker = () => {
           </div>
           
           <div className="w-full overflow-x-auto">
-            <div className="inline-block min-w-full">
+            <div className="w-full">
               {/* Month indicators */}
-              <div className="flex gap-1 mb-2 pl-12">
+              <div className="flex gap-0.5 sm:gap-1 mb-2 pl-8 sm:pl-12">
                 {(() => {
                   const monthIndicators = [];
                   let currentMonth = '';
@@ -501,7 +553,7 @@ const HabitTracker = () => {
                     if (firstDayInWeek && firstDayInWeek.month !== currentMonth) {
                       if (currentMonth !== '') {
                         monthIndicators.push(
-                          <div key={currentMonth} style={{ width: `${weekCount * 16}px` }} className={`text-xs ${textSecondary} font-medium`}>
+                          <div key={currentMonth} className={`text-[10px] sm:text-xs ${textSecondary} font-medium flex-shrink-0`} style={{ width: `calc(${weekCount} * (100% / ${contributionWeeks.length}))` }}>
                             {currentMonth.slice(0, 3)}
                           </div>
                         );
@@ -515,7 +567,7 @@ const HabitTracker = () => {
                   
                   if (currentMonth !== '') {
                     monthIndicators.push(
-                      <div key={currentMonth} style={{ width: `${weekCount * 16}px` }} className={`text-xs ${textSecondary} font-medium`}>
+                      <div key={currentMonth} className={`text-[10px] sm:text-xs ${textSecondary} font-medium flex-shrink-0`} style={{ width: `calc(${weekCount} * (100% / ${contributionWeeks.length}))` }}>
                         {currentMonth.slice(0, 3)}
                       </div>
                     );
@@ -525,23 +577,23 @@ const HabitTracker = () => {
                 })()}
               </div>
               
-              <div className="flex gap-1">
+              <div className="flex gap-0.5 sm:gap-1">
                 {/* Day labels */}
-                <div className="flex flex-col justify-start pt-0">
+                <div className="flex flex-col justify-start pt-0 flex-shrink-0">
                   {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, idx) => (
-                    <div key={idx} className={`h-3 flex items-center text-xs ${textTertiary} mb-1 w-10`}>
+                    <div key={idx} className={`h-2 sm:h-3 flex items-center text-[8px] sm:text-xs ${textTertiary} mb-0.5 sm:mb-1 w-6 sm:w-10`}>
                       {idx % 2 === 1 ? day : ''}
                     </div>
                   ))}
                 </div>
                 
-                {/* Contribution squares */}
-                <div className="flex gap-1 flex-1">
+                {/* Contribution squares - Full width grid */}
+                <div className="flex-1 grid gap-0.5 sm:gap-1" style={{ gridTemplateColumns: `repeat(${contributionWeeks.length}, minmax(0, 1fr))` }}>
                   {contributionWeeks.map((week, weekIdx) => (
-                    <div key={weekIdx} className="flex flex-col gap-1">
+                    <div key={weekIdx} className="flex flex-col gap-0.5 sm:gap-1">
                       {week.map((day, dayIdx) => {
                         if (!day) {
-                          return <div key={dayIdx} className="w-3 h-3"></div>;
+                          return <div key={dayIdx} className="w-full aspect-square"></div>;
                         }
                         
                         const colorClass = getContributionColor(day.percentage);
@@ -550,7 +602,7 @@ const HabitTracker = () => {
                         return (
                           <div
                             key={dayIdx}
-                            className={`w-3 h-3 rounded-sm ${colorClass} ${isDarkMode ? 'border border-gray-900/50' : 'border border-gray-300/50'} hover:ring-1 hover:ring-gray-500 transition-all cursor-pointer`}
+                            className={`w-full aspect-square rounded-sm ${colorClass} ${isDarkMode ? 'border border-gray-900/50' : 'border border-gray-300/50'} hover:ring-1 hover:ring-gray-500 transition-all cursor-pointer`}
                             title={tooltipText}
                           ></div>
                         );
@@ -562,7 +614,7 @@ const HabitTracker = () => {
             </div>
           </div>
           
-          <div className={`mt-4 text-sm ${textTertiary}`}>
+          <div className={`mt-4 text-xs sm:text-sm ${textTertiary}`}>
             {stats.completed} habits completed this year
           </div>
         </div>
